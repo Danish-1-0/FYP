@@ -1,22 +1,24 @@
 from retrieval.daraz_scraper import scrape_daraz
 from retrieval.amazon_scraper import scrape_amazon
+from typing import List, Dict
 
-def fetch_products(parsed_intent: dict, platforms=["daraz", "amazon"]):
-
+def fetch_products(parsed_intent: Dict, platforms: List[str] = ["daraz", "amazon"]) -> List[Dict]:
     all_products = []
 
-    if "daraz" in platforms:
+    for platform in platforms:
         try:
-            daraz_products = scrape_daraz(parsed_intent)
-            all_products.extend(daraz_products)
-        except Exception as e:
-            print(f"[Error] Daraz scraping failed: {e}")
+            if platform.lower() == "daraz":
+                products = scrape_daraz(parsed_intent)
+            elif platform.lower() == "amazon":
+                products = scrape_amazon(parsed_intent)
+            else:
+                print(f"[Warning] Platform '{platform}' not recognized.")
+                continue
 
-    if "amazon" in platforms:
-        try:
-            amazon_products = scrape_amazon(parsed_intent)
-            all_products.extend(amazon_products)
+            if products:
+                all_products.extend(products)
+
         except Exception as e:
-            print(f"[Error] Amazon scraping failed: {e}")
+            print(f"[Error] {platform.capitalize()} scraping failed: {e}")
 
     return all_products

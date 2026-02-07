@@ -1,43 +1,41 @@
-import re
-import spacy
+STOPWORDS = {
+    "looking", "for", "get", "want", "need",
+    "buy", "find", "best"
+}
 
-nlp = spacy.load("en_core_web_sm")
-PRICE_KEYWORDS = ["under", "less than", "below", "max"]
+def extract_intent(parsed: dict) -> dict:
+    tokens = parsed.get("tokens", [])
+    price_max = parsed.get("price_max")
 
-def extract_intent(query: str) -> dict:
-
-    if not query or not isinstance(query, str):
-        return {"features": [], "category": None, "price_max": None}
-
-    price_max = None
-    query_lower = query.lower()
-
-
-    price_matches = re.findall(r'(?:' + "|".join(PRICE_KEYWORDS) + r')\s*(\d+)', query_lower)
-    if price_matches:
-        price_max = int(price_matches[0])
-
-    doc = nlp(query)
     category = None
     features = []
+    brands = []
 
-    for token in doc:
-        text = token.text.lower()
-
-        
-        if category is None and token.pos_ in ["NOUN", "PROPN"]:
-            category = text
+    for t in tokens:
+        word = t["lower"]
 
         
-        if token.pos_ in ["ADJ", "NOUN", "PROPN"]:
-            if text != category and text not in features:
-                features.append(text)
-        elif token.pos_ == "VERB" and token.tag_.endswith("ing"):
-            if text not in features:
-                features.append(text)
+        if category is None and t["pos"] in ["NOUN", "PROPN"]:
+            if word not in STOPWORDS:
+                category = word
+                continue
+
+        
+        if t["pos"] == "PROPN":
+            brands.append(t["text"])
+
+        
+        if t["pos"] in ["ADJ", "NOUN"]:
+            if word not in STOPWORDS and word != category:
+                features.append(word)
+
+        
+        if t["pos"] == "VERB" and t["tag"].endswith("ing"):
+            features.append(word)
 
     return {
-        "features": features,
         "category": category,
+        "features": list(set(features)),
+        "brands": list(set(brands)),
         "price_max": price_max
     }
