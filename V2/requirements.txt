@@ -1,0 +1,19 @@
+# --- Web scraping ---
+selenium>=4.14.0
+webdriver-manager>=4.0.0,<5.0
+requests>=2.31.0
+urllib3>=2.1.0
+
+# --- NLP / feature extraction / intent parsing ---
+spacy>=3.6.0
+
+# --- Unit testing (optional) ---
+pytest>=7.3.0
+unittest-xml-reporting>=3.0.4
+
+# --- Optional: pretty JSON or logging support ---
+rich>=13.5.3
+
+# --- Notes ---
+# After installing spaCy, run the following once:
+# python -m spacy download en_core_web_sm
